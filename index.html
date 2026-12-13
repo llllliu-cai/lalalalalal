@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雷朋</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: linear-gradient(160deg, #fef9a7 0%, #e8f99c 30%, #b8ec6a 65%, #7fdc5f 100%);
+    background-attachment: fixed;
+    color: #2d3a12;
+  }
+
+  /* ===== 首屏大字 ===== */
+  .hero {
+    min-height: 62vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(5rem, 20vw, 12rem);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #ff0000;
+    text-shadow: 0 6px 24px rgba(255, 0, 0, 0.25);
+    user-select: none;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: #4a5a1e;
+    letter-spacing: 0.3em;
+  }
+
+  /* ===== 吸顶导航 ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(127, 179, 55, 0.35);
+  }
+  nav button {
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 10px 26px;
+    border-radius: 999px;
+    color: #3a4a16;
+    background: rgba(255, 255, 255, 0.7);
+    transition: all 0.2s ease;
+  }
+  nav button.active {
+    background: linear-gradient(135deg, #d9f99d, #84cc16);
+    color: #1f2a08;
+    box-shadow: 0 4px 14px rgba(132, 204, 22, 0.4);
+  }
+
+  /* ===== 内容区 ===== */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .panel-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  /* 上传区 */
+  .dropzone {
+    border: 2px dashed #6fb32b;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: #4d9416;
+    transform: translateY(-2px);
+  }
+  .dropzone .icon { font-size: 2.2rem; }
+  .dropzone .tip { margin-top: 10px; font-weight: 700; color: #3f5217; }
+  .dropzone .sub { margin-top: 6px; font-size: 0.85rem; color: #5f7330; }
+
+  .grid {
+    margin-top: 22px;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
+  /* 文件卡片 */
+  .item {
+    position: relative;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(90, 130, 30, 0.18);
+    padding: 14px;
+  }
+  .item .remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 0, 0, 0.85);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .item .file-icon {
+    font-size: 2.4rem;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .item .name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .item .meta { margin-top: 6px; font-size: 0.8rem; color: #66783a; }
+  .item a {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #4d9416;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .item img, .item video {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+  }
+  .item video { background: #000; }
+  .item .name-img, .item .name-video { margin-top: 10px; }
+
+  .empty {
+    margin-top: 22px;
+    text-align: center;
+    color: #6c7f3a;
+    font-size: 0.95rem;
+    padding: 20px 0;
+  }
+
+  .note {
+    margin-top: 34px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #66783a;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 首屏：雷朋 -->
+  <header class="hero">
+    <h1>雷朋</h1>
+    <p>文件 · 图片 · 视频</p>
+  </header>
+
+  <!-- 导航 -->
+  <nav>
+    <button class="active" data-tab="files">文件</button>
+    <button data-tab="images">图片</button>
+    <button data-tab="videos">视频</button>
+  </nav>
+
+  <main>
+    <!-- 文件面板 -->
+    <section class="panel active" id="panel-files">
+      <div class="panel-title">文件</div>
+      <div class="dropzone" data-type="files">
+        <div class="icon">📄</div>
+        <div class="tip">点击或拖拽文件到此处添加</div>
+        <div class="sub">支持任意格式的文档、压缩包等</div>
+      </div>
+      <div class="grid" id="list-files"></div>
+      <div class="empty" id="empty-files">还没有添加文件</div>
+      <input type="file" id="input-files" multiple hidden>
+    </section>
+
+    <!-- 图片面板 -->
+    <section class="panel" id="panel-images">
+      <div class="panel-title">图片</div>
+      <div class="dropzone" data-type="images">
+        <div class="icon">🖼️</div>
+        <div class="tip">点击或拖拽图片到此处添加</div>
+        <div class="sub">支持 JPG / PNG / GIF / WebP 等格式</div>
+      </div>
+      <div class="grid" id="list-images"></div>
+      <div class="empty" id="empty-images">还没有添加图片</div>
+      <input type="file" id="input-images" accept="image/*" multiple hidden>
+    </section>
+
+    <!-- 视频面板 -->
+    <section class="panel" id="panel-videos">
+      <div class="panel-title">视频</div>
+      <div class="dropzone" data-type="videos">
+        <div class="icon">🎬</div>
+        <div class="tip">点击或拖拽视频到此处添加</div>
+        <div class="sub">支持 MP4 / WebM / MOV 等格式</div>
+      </div>
+      <div class="grid" id="list-videos"></div>
+      <div class="empty" id="empty-videos">还没有添加视频</div>
+      <input type="file" id="input-videos" accept="video/*" multiple hidden>
+    </section>
+
+    <p class="note">提示：添加的内容仅在当前页面会话中展示，刷新页面后会清空。</p>
+  </main>
+
+<script>
+  const state = { files: [], images: [], videos: [] };
+  const acceptMap = {
+    files: document.getElementById('input-files'),
+    images: document.getElementById('input-images'),
+    videos: document.getElementById('input-videos')
+  };
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
+  function addFiles(type, fileList) {
+    Array.from(fileList).forEach(file => {
+      state[type].push({
+        id: Date.now() + Math.random(),
+        name: file.name,
+        size: file.size,
+        url: URL.createObjectURL(file)
+      });
+    });
+    render(type);
+  }
+
+  function removeItem(type, id) {
+    const idx = state[type].findIndex(it => it.id === id);
+    if (idx > -1) {
+      URL.revokeObjectURL(state[type][idx].url);
+      state[type].splice(idx, 1);
+    }
+    render(type);
+  }
+
+  function render(type) {
+    const list = document.getElementById('list-' + type);
+    const empty = document.getElementById('empty-' + type);
+    list.innerHTML = '';
+    empty.style.display = state[type].length ? 'none' : 'block';
+
+    state[type].forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'item';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove';
+      removeBtn.textContent = '×';
+      removeBtn.title = '删除';
+      removeBtn.onclick = () => removeItem(type, item.id);
+      el.appendChild(removeBtn);
+
+      if (type === 'images') {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.name;
+        el.appendChild(img);
+        const name = document.createElement('div');
+        name.className = 'name name-img';
+        name.textContent = item.name;
+        el.appendChild(name);
+      } else if (type === 'videos') {
+        const video = document.createElement('video');
+        video.src = item.url;
+        video.controls = true;
+        el.appendChild(video);
+        const name = document.createElement('div');
+        name.className = 'name name-video';
+        name.textContent = item.name;
+        el.appendChild(name);
+      } else {
+        const icon = document.createElement('div');
+        icon.className = 'file-icon';
+        icon.textContent = '📄';
+        el.appendChild(icon);
+        const name = document.createElement('div');
+        name.className = 'name';
+        name.textContent = item.name;
+        el.appendChild(name);
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = formatSize(item.size);
+        el.appendChild(meta);
+        const dl = document.createElement('a');
+        dl.href = item.url;
+        dl.download = item.name;
+        dl.textContent = '下载文件 ↓';
+        el.appendChild(dl);
+      }
+
+      list.appendChild(el);
+    });
+  }
+
+  // 点击上传
+  document.querySelectorAll('.dropzone').forEach(zone => {
+    const type = zone.dataset.type;
+    zone.addEventListener('click', () => acceptMap[type].click());
+
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      zone.classList.add('dragover');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      addFiles(type, e.dataTransfer.files);
+    });
+  });
+
+  // 选择文件后
+  Object.keys(acceptMap).forEach(type => {
+    acceptMap[type].addEventListener('change', e => {
+      addFiles(type, e.target.files);
+      e.target.value = '';
+    });
+  });
+
+  // 标签切换
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
